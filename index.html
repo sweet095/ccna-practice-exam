@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCNA 200-301 Practice Exam</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0e17;--bg2:#111827;--bg3:#1e2736;--accent:#00d4aa;--accent2:#5eead4;--correct:#22c55e;--wrong:#ef4444;--warn:#f59e0b;--text:#e2e8f0;--text2:#94a3b8;--border:#2a3548;--hover:#1a2332;--cisco:#049fd9}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+#startScreen{text-align:center;padding:40px 20px;max-width:700px;margin:0 auto}
+#startScreen h1{font-size:2em;color:var(--cisco);margin-bottom:5px}
+#startScreen h1 span{color:var(--accent)}
+#startScreen .sub{color:var(--text2);margin-bottom:30px;font-size:.95em}
+.ibox{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:22px;margin:12px auto;text-align:left}
+.ibox h3{color:var(--accent);margin-bottom:10px;font-size:.95em}
+.ibox li{padding:5px 0;border-bottom:1px solid var(--border);color:var(--text2);font-size:.85em;list-style:none}
+.ibox li:last-child{border:none}
+.ibox li b{color:var(--text)}
+.start-btn{margin-top:25px;padding:14px 45px;background:linear-gradient(135deg,var(--cisco),#0284c7);color:#fff;border:none;border-radius:10px;font-size:1.15em;cursor:pointer;font-weight:700;transition:all .3s}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(4,159,217,.3)}
+#examScreen{display:none;padding:15px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--bg2);border-radius:10px;border:1px solid var(--border);margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.pi{color:var(--text2);font-size:.85em}
+.pi b{color:var(--accent)}
+.pb-w{width:100%;height:4px;background:var(--bg3);border-radius:2px;margin-top:5px;overflow:hidden}
+.pb-f{height:100%;background:linear-gradient(90deg,var(--cisco),var(--accent));border-radius:2px;transition:width .3s}
+.btn{padding:7px 18px;background:var(--cisco);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:.8em;transition:all .2s}
+.btn:hover{opacity:.85}
+.btn-g{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-s{background:var(--accent);color:#000}
+.e-lay{display:flex;gap:12px;align-items:flex-start}
+.side{width:190px;flex-shrink:0;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px;position:sticky;top:15px;max-height:calc(100vh - 30px);overflow-y:auto}
+.side h4{color:var(--accent);font-size:.75em;margin-bottom:8px;text-align:center}
+.ng{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.nb{width:100%;aspect-ratio:1;border:1px solid var(--border);background:var(--bg3);color:var(--text2);border-radius:4px;cursor:pointer;font-size:.65em;font-weight:700;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative}
+.nb:hover{border-color:var(--accent)}
+.nb.cur{border-color:var(--accent);color:var(--accent)}
+.nb.ans{background:var(--cisco);border-color:var(--cisco);color:#fff}
+.nb.ok{background:var(--correct)!important;border-color:var(--correct)!important;color:#fff!important}
+.nb.no{background:var(--wrong)!important;border-color:var(--wrong)!important;color:#fff!important}
+.nb.sk{border-color:var(--warn)!important;color:var(--warn)!important}
+.side-leg{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+.leg{display:flex;align-items:center;gap:5px;font-size:.6em;color:var(--text2);margin-bottom:3px}
+.dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.m-content{flex:1;min-width:0}
+.qc{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:22px;margin-bottom:12px}
+.q-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:6px}
+.q-num{color:var(--accent);font-weight:700;font-size:.85em}
+.q-t{font-size:.65em;padding:2px 7px;border-radius:8px;font-weight:600}
+.q-t.s{background:rgba(0,212,170,.15);color:var(--accent)}
+.q-t.m{background:rgba(245,158,11,.15);color:var(--warn)}
+.q-d{color:var(--text2);font-size:.7em;background:var(--bg3);padding:2px 8px;border-radius:8px}
+.q-txt{font-size:.95em;line-height:1.7;margin-bottom:18px}
+.q-instr{color:var(--text2);font-size:.78em;font-style:italic;margin-bottom:10px}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;background:var(--bg3);border:2px solid var(--border);border-radius:8px;cursor:pointer;transition:all .2s;user-select:none}
+.opt:hover{border-color:var(--accent);background:var(--hover)}
+.opt.sel{border-color:var(--accent);background:rgba(0,212,170,.1)}
+.opt.cr{border-color:var(--correct);background:rgba(34,197,94,.08)}
+.opt.wr{border-color:var(--wrong);background:rgba(239,68,68,.08)}
+.olbl{min-width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.7em;color:var(--text2);flex-shrink:0;transition:all .2s}
+.opt.sel .olbl{border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,.15)}
+.opt.cr .olbl{border-color:var(--correct);color:var(--correct);background:rgba(34,197,94,.15)}
+.opt.wr .olbl{border-color:var(--wrong);color:var(--wrong);background:rgba(239,68,68,.15)}
+.otxt{font-size:.88em;line-height:1.5}
+.exp{margin-top:12px;padding:10px 14px;background:rgba(0,212,170,.05);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;font-size:.82em;color:var(--text2);line-height:1.5;display:none}
+.exp.show{display:block}
+.nav-btm{display:flex;justify-content:space-between;margin-top:10px}
+#resultsScreen{display:none;text-align:center;padding:30px 20px;max-width:800px;margin:0 auto}
+.rcard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:30px}
+.scr{width:150px;height:150px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 20px;border:4px solid var(--accent)}
+.scr.pass{border-color:var(--correct);box-shadow:0 0 25px rgba(34,197,94,.12)}
+.scr.fail{border-color:var(--wrong);box-shadow:0 0 25px rgba(239,68,68,.12)}
+.sv{font-size:2.5em;font-weight:800}
+.sla{color:var(--text2);font-size:.8em}
+.rb{font-size:1.2em;font-weight:700;margin-bottom:6px}
+.rb.pass{color:var(--correct)}
+.rb.fail{color:var(--wrong)}
+.rm{color:var(--text2);margin-bottom:18px;font-size:.9em;line-height:1.5}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.sbx{background:var(--bg3);padding:12px;border-radius:8px}
+.sv2{font-size:1.3em;font-weight:700;color:var(--accent)}
+.sv2 span{font-size:.7em;color:var(--text2)}
+.sl2{font-size:.7em;color:var(--text2);margin-top:2px}
+.drx{text-align:left;margin:18px 0}
+.drx h3{color:var(--accent);margin-bottom:8px;font-size:.9em}
+.dri{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:.82em}
+.dri:last-child{border:none}
+.drn{color:var(--text2);min-width:150px}
+.drbw{flex:1;margin:0 10px;height:5px;background:var(--bg3);border-radius:3px}
+.drb{height:100%;border-radius:3px;transition:width .5s}
+.drp{font-weight:600;min-width:35px;text-align:right}
+.bg{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+#reviewScreen{display:none;padding:15px;max-width:1100px;margin:0 auto}
+.rvh{text-align:center;padding:18px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:12px}
+.rvh h2{color:var(--accent);margin-bottom:4px}
+.rvh p{color:var(--text2);font-size:.85em}
+.qrc{background:var(--bg2);border-radius:10px;padding:20px;margin-bottom:10px;border-left:4px solid var(--border)}
+.qrc.q-correct{border-left-color:var(--correct)}
+.qrc.q-wrong{border-left-color:var(--wrong)}
+.qrc.q-skipped{border-left-color:var(--warn)}
+.review-layout{display:flex;gap:12px;align-items:flex-start}
+.review-content{flex:1;min-width:0}
+@media(max-width:800px){.e-lay,.review-layout{flex-direction:column}.side{width:100%;position:static;max-height:none}.ng{grid-template-columns:repeat(10,1fr)}.sg{grid-template-columns:repeat(2,1fr)}}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.qc,.qrc{animation:fadeIn .2s ease}
+</style>
+</head>
+<body>
+<div id="startScreen">
+<h1>CCNA <span>200-301</span></h1>
+<p class="sub">Cisco Certified Network Associate - Practice Exam</p>
+<div class="ibox"><h3>Exam Format</h3><ul>
+<li>Questions: <b>80</b> (Single + Multi Answer)</li>
+<li>Passing Score: <b>825 / 1000</b></li>
+<li>No Time Limit - Practice Mode</li>
+</ul></div>
+<div class="ibox"><h3>Domains</h3><ul>
+<li>1.0 Network Fundamentals - <b>20%</b></li>
+<li>2.0 Network Access - <b>20%</b></li>
+<li>3.0 IP Connectivity - <b>25%</b></li>
+<li>4.0 IP Services - <b>10%</b></li>
+<li>5.0 Security Fundamentals - <b>15%</b></li>
+<li>6.0 Automation &amp; Programmability - <b>10%</b></li>
+</ul></div>
+<button class="start-btn" onclick="startExam()">Start Exam</button>
+</div>
+<div id="examScreen">
+<div class="top-bar">
+<div class="pi">Q <b id="curN">1</b> of <b id="totN">80</b></div>
+<button class="btn btn-s" onclick="submitExam()">Submit Exam</button>
+<div class="pb-w"><div class="pb-f" id="progFill" style="width:0%"></div></div>
+</div>
+<div class="e-lay">
+<div class="side"><h4>Questions</h4>
+<div class="ng" id="navGrid"></div>
+<div class="side-leg">
+<div class="leg"><div class="dot" style="background:var(--correct)"></div>Correct</div>
+<div class="leg"><div class="dot" style="background:var(--wrong)"></div>Wrong</div>
+<div class="leg"><div class="dot" style="background:var(--warn)"></div>Skipped</div>
+</div></div>
+<div class="m-content" id="mainContent"></div>
+</div>
+</div>
+<div id="resultsScreen"><div class="rcard">
+<div class="scr" id="scoreCircle"><div class="sv" id="scoreVal">0</div><div class="sla">/ 1000</div></div>
+<div class="rb" id="resBadge"></div>
+<div class="rm" id="resMsg"></div>
+<div class="sg">
+<div class="sbx"><div class="sv2" id="sCorr">0<span> / 80</span></div><div class="sl2">Correct</div></div>
+<div class="sbx"><div class="sv2" id="sWrong">0</div><div class="sl2">Wrong</div></div>
+<div class="sbx"><div class="sv2" id="sSkip">0</div><div class="sl2">Skipped</div></div>
+<div class="sbx"><div class="sv2" id="sAcc">0%</div><div class="sl2">Accuracy</div></div>
+</div>
+<div class="drx" id="domResults"></div>
+<div class="bg">
+<button class="btn btn-s" onclick="startExam()" style="padding:12px 30px;font-size:1em">New Exam</button>
+<button class="btn btn-g" onclick="showReview()" style="padding:12px 30px;font-size:1em">Review Answers</button>
+</div>
+</div></div>
+<div id="reviewScreen">
+<div class="rvh"><h2>Answer Review</h2><p id="revSum"></p>
+<div class="bg" style="margin-top:10px">
+<button class="btn btn-s" onclick="startExam()">New Exam</button>
+<button class="btn btn-g" onclick="showResults()">Back to Results</button>
+</div></div>
+<div class="review-layout">
+<div class="side"><h4>Jump to</h4><div class="ng" id="revNav"></div></div>
+<div class="review-content" id="revContent"></div>
+</div></div>
+<script>
+const TQ=[
+{d:"1.0 Network Fundamentals",t:"s",q:"Which layer of the OSI model is responsible for end-to-end communication and error recovery?",o:["Physical","Data Link","Transport","Session"],c:[2],e:"Layer 4 (Transport) handles end-to-end communication, flow control, and error recovery using TCP/UDP."},
+{d:"1.0 Network Fundamentals",t:"s",q:"What is the binary representation of the decimal number 192?",o:["10111111","11000000","11001100","10111100"],c:[1],e:"192 = 128+64 = 11000000 in binary."},
+{d:"1.0 Network Fundamentals",t:"s",q:"A network administrator needs to subnet 192.168.1.0/24 into 4 subnets. What is the correct subnet mask?",o:["255.255.255.192","255.255.255.224","255.255.255.240","255.255.255.0"],c:[0],e:"/26 (255.255.255.192) gives 4 subnets with 62 hosts each from a /24."},
+{d:"1.0 Network Fundamentals",t:"s",q:"Which protocol resolves an IP address to a MAC address?",o:["DNS","ARP","DHCP","RARP"],c:[1],e:"ARP (Address Resolution Protocol) maps IP addresses to MAC addresses on a local network."},
+{d:"1.0 Network Fundamentals",t:"m",q:"Which of the following are private IP address ranges? (Choose THREE)",o:["10.0.0.0/8","11.0.0.0/8","172.16.0.0/12","192.168.0.0/16","224.0.0.0/8","240.0.0.0/4"],c:[0,2,3],e:"RFC 1918 private ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16."},
+{d:"1.0 Network Fundamentals",t:"s",q:"What is the maximum transmission unit (MTU) of a standard Ethernet frame?",o:["500 bytes","1000 bytes","1500 bytes","2000 bytes"],c:[2],e:"Standard Ethernet MTU is 1500 bytes."},
+{d:"1.0 Network Fundamentals",t:"s",q:"Which device operates at Layer 3 of the OSI model?",o:["Hub","Switch","Router","Bridge"],c:[2],e:"Routers operate at Layer 3 (Network) and make forwarding decisions based on IP addresses."},
+{d:"1.0 Network Fundamentals",t:"s",q:"What type of cable is used to connect a PC directly to another PC without a switch?",o:["Straight-through","Crossover","Rollover","Fiber"],c:[1],e:"A crossover cable is used for direct device-to-device connections (same type devices)."},
+{d:"1.0 Network Fundamentals",t:"m",q:"Which of the following are valid IPv6 address types? (Choose TWO)",o:["Unicast","Broadcast","Multicast","Anycast","ARPv6"],c:[0,2],e:"IPv6 uses unicast, multicast, and anycast. There is no broadcast in IPv6."},
+{d:"1.0 Network Fundamentals",t:"s",q:"What does the command 'show mac address-table' display on a Cisco switch?",o:["IP address assignments","MAC addresses learned and their port mappings","Routing table","ARP cache"],c:[1],e:"The MAC address table maps MAC addresses to physical switch ports."},
+{d:"1.0 Network Fundamentals",t:"s",q:"Which RFC defines IPv6?",o:["RFC 791","RFC 793","RFC 2460","RFC 1918"],c:[2],e:"RFC 2460 (now RFC 8200) defines IPv6. RFC 791=IPv4, RFC 793=TCP, RFC 1918=Private IPs."},
+{d:"1.0 Network Fundamentals",t:"s",q:"How many usable host addresses are in a /28 subnet?",o:["14","16","28","30"],c:[0],e:"/28 = 256-224 = 16 addresses. Minus 2 (network+broadcast) = 14 usable hosts."},
+{d:"1.0 Network Fundamentals",t:"s",q:"What is the purpose of the DHCP DORA process?",o:["DNS resolution","Dynamic IP address assignment","Route discovery","MAC filtering"],c:[1],e:"DORA = Discover, Offer, Request, Acknowledge - the DHCP process for assigning IP addresses."},
+{d:"1.0 Network Fundamentals",t:"s",q:"Which type of record does DNS use to map a hostname to an IPv4 address?",o:["AAAA","MX","PTR","A"],c:[3],e:"A records map hostnames to IPv4. AAAA maps to IPv6. MX is mail exchange. PTR is reverse lookup."},
+{d:"1.0 Network Fundamentals",t:"s",q:"What is the wildcard mask for a /26 subnet?",o:["0.0.0.63","0.0.0.31","0.0.0.127","0.0.0.252"],c:[0],e:"/26 = 255.255.255.192. Wildcard = 255.255.255.255 - 255.255.255.192 = 0.0.0.63."},
+{d:"1.0 Network Fundamentals",t:"s",q:"What is the purpose of ARP?",o:["Resolve domain names to IPs","Resolve IP addresses to MAC addresses","Assign IP addresses dynamically","Encrypt Layer 2 frames"],c:[1],e:"ARP maps known IP addresses to unknown MAC addresses on the local network segment."},
+{d:"1.0 Network Fundamentals",t:"m",q:"Which devices operate at Layer 2? (Choose TWO)",o:["Switch","Router","Bridge","Firewall","Hub"],c:[0,2],e:"Switches and bridges operate at Layer 2 (Data Link), using MAC addresses for forwarding decisions."},
+{d:"1.0 Network Fundamentals",t:"s",q:"Which layer of the OSI model is responsible for encryption and compression?",o:["Application","Presentation","Session","Transport"],c:[1],e:"Layer 6 (Presentation) handles data formatting, encryption, and compression."},
+{d:"1.0 Network Fundamentals",t:"s",q:"What is the purpose of a default gateway?",o:["Assign IP addresses","Route traffic to other networks","Encrypt traffic","Resolve DNS names"],c:[1],e:"A default gateway routes traffic from the local network to other networks (including the internet)."},
+{d:"1.0 Network Fundamentals",t:"s",q:"What is the purpose of the 'show interfaces' command?",o:["Display IP routing table","Display interface statistics and status","Show VLAN configuration","Display ARP table"],c:[1],e:"'show interfaces' displays detailed statistics, status, and configuration for all interfaces."},
+{d:"2.0 Network Access",t:"s",q:"What is the purpose of VLANs on a switch?",o:["Increase bandwidth","Isolate broadcast domains","Route between networks","Encrypt traffic"],c:[1],e:"VLANs segment a switch into separate broadcast domains, reducing broadcast traffic and improving security."},
+{d:"2.0 Network Access",t:"s",q:"Which protocol negotiates trunk links between Cisco switches?",o:["STP","CDP","DTP","VTP"],c:[2],e:"DTP (Dynamic Trunking Protocol) negotiates trunk formation between Cisco switches."},
+{d:"2.0 Network Access",t:"s",q:"What is the default VLAN on a Cisco switch?",o:["VLAN 0","VLAN 1","VLAN 100","VLAN 999"],c:[1],e:"VLAN 1 is the default VLAN. All ports belong to VLAN 1 by default."},
+{d:"2.0 Network Access",t:"s",q:"Which spanning tree protocol is Cisco proprietary?",o:["PVST+","RSTP","MSTP","STP (802.1D)"],c:[0],e:"PVST+ (Per-VLAN Spanning Tree Plus) is Cisco proprietary, allowing a separate STP instance per VLAN."},
+{d:"2.0 Network Access",t:"s",q:"What is the purpose of port security on a switch?",o:["Encrypt traffic","Limit which MAC addresses can access a port","Prevent IP conflicts","Block VLAN hopping"],c:[1],e:"Port security restricts a switch port to specific MAC addresses, preventing unauthorized access."},
+{d:"2.0 Network Access",t:"m",q:"Which are valid trunk encapsulation types? (Choose TWO)",o:["ISL","802.1Q","802.1X","HDLC","PPP"],c:[0,1],e:"ISL (Cisco proprietary) and 802.1Q (industry standard) are trunk encapsulation protocols."},
+{d:"2.0 Network Access",t:"s",q:"A switch port configured with 'switchport mode access' will:",o:["Form a trunk automatically","Only carry traffic for one VLAN","Accept DTP negotiations","Forward broadcast frames to all ports"],c:[1],e:"Access mode ports belong to a single VLAN and do not form trunks."},
+{d:"2.0 Network Access",t:"s",q:"What is the effect of the 'switchport trunk allowed vlan 10,20' command?",o:["Blocks all VLANs","Only allows VLANs 10 and 20 on the trunk","Creates VLANs 10 and 20","Removes VLANs 10 and 20"],c:[1],e:"This restricts the trunk to only carry traffic for VLANs 10 and 20."},
+{d:"2.0 Network Access",t:"s",q:"EtherChannel is used to:",o:["Encrypt links","Bundle multiple physical links into one logical link","Filter VLAN traffic","Route between subnets"],c:[1],e:"EtherChannel combines multiple physical links into a single logical link for increased bandwidth and redundancy."},
+{d:"2.0 Network Access",t:"s",q:"What is the maximum number of VLANs that can be created on a standard Catalyst switch?",o:["256","1024","4094","10000"],c:[2],e:"802.1Q supports VLAN IDs 1-4094 (0 and 4095 are reserved)."},
+{d:"2.0 Network Access",t:"s",q:"Which command creates VLAN 10 named 'Sales' on a Cisco switch?",o:["vlan 10 name Sales","vlan 10; name Sales","create vlan 10 Sales","switchport vlan 10 Sales"],c:[1],e:"In VLAN config mode: vlan 10 then name Sales."},
+{d:"2.0 Network Access",t:"s",q:"What is the purpose of Voice VLAN?",o:["Prioritize voice traffic","Allow IP phones to share a port with a PC","Encrypt voice calls","Block unauthorized VoIP"],c:[1],e:"Voice VLAN allows an IP phone and PC to share one switch port while being on different VLANs."},
+{d:"2.0 Network Access",t:"m",q:"Which are valid EtherChannel protocols? (Choose TWO)",o:["LACP","PAgP","STP","HSRP","VRRP"],c:[0,1],e:"LACP (open standard) and PAgP (Cisco proprietary) are EtherChannel negotiation protocols."},
+{d:"2.0 Network Access",t:"s",q:"What is the purpose of the native VLAN on a trunk?",o:["Encrypt trunk traffic","Carry untagged traffic","Manage STP","Route between VLANs"],c:[1],e:"The native VLAN carries untagged traffic across a trunk link. Default is VLAN 1."},
+{d:"2.0 Network Access",t:"s",q:"What happens when STP detects a loop?",o:["The switch shuts down","STP blocks redundant ports to prevent loops","Traffic is load balanced","VLANs are created"],c:[1],e:"STP places redundant ports in blocking state to create a loop-free topology while maintaining backup paths."},
+{d:"2.0 Network Access",t:"s",q:"What is the command to verify trunk encapsulation on a switch port?",o:["show interface switchport","show trunk status","show vlan trunk","show interface trunk"],c:[3],e:"'show interface trunk' displays trunk links, allowed VLANs, and encapsulation type."},
+{d:"3.0 IP Connectivity",t:"s",q:"What is the administrative distance of a directly connected route?",o:["0","1","90","110"],c:[0],e:"Directly connected routes have an AD of 0 (most trusted). Static=1, OSPF=110, EIGRP=90."},
+{d:"3.0 IP Connectivity",t:"s",q:"Which command enables OSPF process 1 on a Cisco router?",o:["router ospf 1","enable ospf 1","ospf enable 1","ip ospf 1 enable"],c:[0],e:"In global config mode, 'router ospf 1' enters OSPF configuration mode for process 1."},
+{d:"3.0 IP Connectivity",t:"s",q:"What does the command 'ip route 0.0.0.0 0.0.0.0 10.0.0.1' create?",o:["Static route to 10.0.0.1","Default route pointing to 10.0.0.1","OSPF route","Connected route"],c:[1],e:"0.0.0.0/0 is a default route. This sends all unmatched traffic to 10.0.0.1."},
+{d:"3.0 IP Connectivity",t:"s",q:"In OSPF, what is Area 0 called?",o:["Stub area","NSSA","Backbone area","Totally stubby area"],c:[2],e:"Area 0 is the backbone area in OSPF. All other areas must connect to it."},
+{d:"3.0 IP Connectivity",t:"s",q:"Which OSPF packet type establishes neighbor adjacencies?",o:["Hello","DBD","LSR","LSU","LSAck"],c:[0],e:"Hello packets discover and maintain OSPF neighbor relationships."},
+{d:"3.0 IP Connectivity",t:"s",q:"What is the default hello interval for OSPF on a broadcast network?",o:["5 seconds","10 seconds","30 seconds","60 seconds"],c:[1],e:"Default OSPF hello interval is 10 seconds on broadcast and point-to-point networks."},
+{d:"3.0 IP Connectivity",t:"s",q:"A router receives a packet destined for 192.168.10.5. It has routes to 192.168.10.0/24 and 192.168.10.0/26. Which route is used?",o:["The /24 route","The /26 route (longest match)","Both routes","Neither"],c:[1],e:"Routers use longest prefix match. /26 is more specific than /24, so it wins."},
+{d:"3.0 IP Connectivity",t:"s",q:"What is the AD of an OSPF internal route?",o:["0","1","90","110"],c:[3],e:"OSPF has an administrative distance of 110."},
+{d:"3.0 IP Connectivity",t:"m",q:"Which are valid OSPF network types? (Choose TWO)",o:["Broadcast","Non-broadcast","Point-to-multipoint","Hub-and-spoke","Frame relay only"],c:[0,1,2],e:"OSPF network types: broadcast, non-broadcast, point-to-point, point-to-multipoint, point-to-multipoint non-broadcast."},
+{d:"3.0 IP Connectivity",t:"s",q:"What is the default administrative distance of EIGRP?",o:["20","90","110","170"],c:[1],e:"Internal EIGRP routes have an AD of 90. External EIGRP routes have an AD of 170."},
+{d:"3.0 IP Connectivity",t:"s",q:"What command shows the OSPF routing table on a Cisco router?",o:["show ip ospf neighbor","show ip route ospf","show ospf database","show ip ospf interface"],c:[1],e:"'show ip route ospf' displays only OSPF-learned routes in the routing table."},
+{d:"3.0 IP Connectivity",t:"s",q:"Which command advertises a network in OSPF?",o:["network 192.168.1.0 0.0.0.255 area 0","advertise 192.168.1.0/24","ospf advertise 192.168.1.0","ip ospf 1 area 0"],c:[0],e:"In OSPF config mode, 'network <ip> <wildcard> area <id>' advertises a network."},
+{d:"3.0 IP Connectivity",t:"s",q:"What happens when a router's OSPF dead timer expires?",o:["The router shuts down","The neighbor relationship is dropped","Routes are redistributed","The interface goes down"],c:[1],e:"When the dead timer expires (4x hello interval), the neighbor is declared down and the adjacency is removed."},
+{d:"3.0 IP Connectivity",t:"s",q:"Which command shows whether an OSPF neighbor is in Full state?",o:["show ip ospf neighbor","show ip ospf database","show ip route ospf","show ospf adjacency"],c:[0],e:"'show ip ospf neighbor' shows neighbor state. Full = fully adjacent. 2WAY = drother."},
+{d:"3.0 IP Connectivity",t:"s",q:"A static route with an administrative distance of 2 is called:",o:["Floating static route","Default route","Directly connected","Dynamic route"],c:[0],e:"A floating static route has a higher AD than the default (1), making it a backup route."},
+{d:"3.0 IP Connectivity",t:"s",q:"What is the wildcard mask for the network 10.0.0.0/8?",o:["0.255.255.255","0.0.255.255","0.0.0.255","255.0.0.0"],c:[0],e:"/8 mask = 255.0.0.0. Wildcard = 255.255.255.255 - 255.0.0.0 = 0.255.255.255."},
+{d:"3.0 IP Connectivity",t:"s",q:"What command configures a static route to 10.0.0.0/8 via 192.168.1.1?",o:["ip route 10.0.0.0 255.0.0.0 192.168.1.1","ip route 10.0.0.0/8 192.168.1.1","route add 10.0.0.0/8 192.168.1.1","static-route 10.0.0.0 192.168.1.1"],c:[0],e:"Syntax: ip route <dest> <mask> <next-hop>. For /8, mask is 255.0.0.0."},
+{d:"3.0 IP Connectivity",t:"s",q:"What is a stub area in OSPF?",o:["An area that only connects to Area 0","An area that doesn't accept external routes","An area with no routers","An area that only uses static routes"],c:[1],e:"OSPF stub areas don't receive external (Type 5 LSA) routes, reducing routing table size."},
+{d:"3.0 IP Connectivity",t:"s",q:"What does 'redistribute connected' do in OSPF?",o:["Advertises directly connected networks into OSPF","Connects all interfaces","Enables OSPF on all ports","Removes connected routes"],c:[0],e:"Redistributing connected injects directly connected network routes into the OSPF domain."},
+{d:"3.0 IP Connectivity",t:"s",q:"What does the command 'show ip protocols' display?",o:["All configured protocols' parameters","IP address of all interfaces","MAC address table","Interface statistics"],c:[0],e:"'show ip protocols' displays routing protocol parameters and status (OSPF, EIGRP, etc.)."},
+{d:"3.0 IP Connectivity",t:"s",q:"What is a route redistribution conflict?",o:["When two routing protocols advertise the same network with different metrics","When a cable is disconnected","When VLANs overlap","When ACLs block routes"],c:[0],e:"Redistribution conflicts occur when routes are redistributed between protocols with mismatched metrics or administrative distances."},
+{d:"4.0 IP Services",t:"s",q:"Which protocol provides reliable, connection-oriented communication?",o:["UDP","ICMP","TCP","IGMP"],c:[2],e:"TCP is connection-oriented with guaranteed delivery, sequencing, and flow control."},
+{d:"4.0 IP Services",t:"s",q:"What is the purpose of NAT overload (PAT)?",o:["One-to-one IP translation","Many-to-one IP translation using port numbers","Encrypt traffic","Load balance connections"],c:[1],e:"PAT (Port Address Translation) maps multiple private IPs to one public IP using unique port numbers."},
+{d:"4.0 IP Services",t:"s",q:"Which DNS record type provides mail server information?",o:["A","CNAME","MX","TXT"],c:[2],e:"MX (Mail Exchange) records specify mail servers responsible for receiving email for a domain."},
+{d:"4.0 IP Services",t:"s",q:"What is the well-known port number for HTTPS?",o:["80","443","8080","8443"],c:[1],e:"HTTPS uses port 443. HTTP uses port 80."},
+{d:"4.0 IP Services",t:"s",q:"SNMP uses which transport protocol and port?",o:["TCP 161","UDP 161","TCP 162","UDP 162"],c:[1],e:"SNMP uses UDP port 161 for queries. UDP 162 is for traps (notifications)."},
+{d:"4.0 IP Services",t:"s",q:"What is the purpose of HSRP?",o:["Route redistribution","Gateway redundancy","Load balancing","Traffic encryption"],c:[1],e:"HSRP (Hot Standby Router Protocol) provides default gateway redundancy by grouping routers into a virtual group."},
+{d:"4.0 IP Services",t:"m",q:"Which are valid first hop redundancy protocols? (Choose TWO)",o:["HSRP","VRRP","OSPF","EIGRP","BGP"],c:[0,1],e:"HSRP (Cisco) and VRRP (open standard) provide first hop redundancy for default gateways."},
+{d:"4.0 IP Services",t:"s",q:"What is the default VRRP priority?",o:["0","50","100","255"],c:[2],e:"Default VRRP priority is 100. Higher priority (max 255) wins the Master election."},
+{d:"4.0 IP Services",t:"s",q:"What is the difference between static and dynamic NAT?",o:["Static = one-to-one permanent, Dynamic = pool-based temporary","Static is faster","Dynamic is more secure","No difference"],c:[0],e:"Static NAT maps one private to one public permanently. Dynamic NAT assigns from a pool as needed."},
+{d:"4.0 IP Services",t:"s",q:"What is the difference between HSRP and VRRP?",o:["HSRP is Cisco proprietary, VRRP is an open standard","VRRP is Cisco proprietary","No difference","HSRP is open standard"],c:[0],e:"HSRP is Cisco proprietary (active/standby). VRRP (RFC 5798) is the open standard equivalent."},
+{d:"4.0 IP Services",t:"s",q:"Which command displays NAT translations on a Cisco router?",o:["show ip nat translations","show nat table","display nat","show ip nat status"],c:[0],e:"'show ip nat translations' displays all active NAT translations."},
+{d:"4.0 IP Services",t:"s",q:"Which service translates fully qualified domain names to IP addresses?",o:["DHCP","DNS","NAT","ARP"],c:[1],e:"DNS resolves domain names (like google.com) to IP addresses."},
+{d:"4.0 IP Services",t:"s",q:"Which command configures a DHCP pool on a Cisco router?",o:["ip dhcp pool NAME","dhcp pool create NAME","create dhcp NAME","ip dhcp create NAME"],c:[0],e:"'ip dhcp pool <name>' enters DHCP configuration mode for that pool."},
+{d:"4.0 IP Services",t:"s",q:"What is the difference between agent-based and agentless automation?",o:["Agent-based installs software on devices; agentless uses protocols like SSH","Agentless is slower","Agent-based is more secure","No difference"],c:[0],e:"Agent-based requires software on each device. Agentless (like Ansible) connects via SSH/NETCONF without agents."},
+{d:"5.0 Security Fundamentals",t:"s",q:"Which access list type uses numbered ranges 1-99 and 1300-1999?",o:["Extended","Standard","Named","Reflexive"],c:[1],e:"Standard ACLs use numbers 1-99 (and 1300-1999 for expanded range). They filter by source IP only."},
+{d:"5.0 Security Fundamentals",t:"s",q:"What is the purpose of 802.1X?",o:["VLAN tagging","Port-based network access control","Spanning tree authentication","Wireless encryption"],c:[1],e:"802.1X provides port-based network access control, requiring authentication before granting network access."},
+{d:"5.0 Security Fundamentals",t:"s",q:"What is the implicit deny at the end of every ACL?",o:["Allow all traffic","Deny all traffic","Log all traffic","Redirect all traffic"],c:[1],e:"Every ACL has an implicit 'deny all' at the end. If no permit statement matches, traffic is dropped."},
+{d:"5.0 Security Fundamentals",t:"s",q:"Which protocol provides secure remote management of Cisco devices?",o:["Telnet","HTTP","SSH","SNMPv1"],c:[2],e:"SSH provides encrypted remote management. Telnet and HTTP transmit in plaintext."},
+{d:"5.0 Security Fundamentals",t:"s",q:"To enable SSH on a Cisco router, what must be configured first?",o:["A VTY password","A domain name and crypto key","An enable secret","NTP synchronization"],c:[1],e:"SSH requires a hostname and domain name for crypto key generation (crypto key generate rsa)."},
+{d:"5.0 Security Fundamentals",t:"m",q:"Which are secure protocols? (Choose TWO)",o:["SSH","Telnet","HTTPS","FTP","SNMPv1"],c:[0,2],e:"SSH and HTTPS encrypt traffic. Telnet, FTP, and SNMPv1 send data in plaintext."},
+{d:"5.0 Security Fundamentals",t:"s",q:"What does the 'service password-encryption' command do?",o:["Encrypts all passwords in the config file","Enables password encryption on all interfaces","Requires encryption for all traffic","Disables password recovery"],c:[0],e:"This command encrypts plaintext passwords in the configuration using a weak Type 7 encryption."},
+{d:"5.0 Security Fundamentals",t:"s",q:"What is the purpose of a port security violation mode 'restrict'?",o:["Shuts down the port","Drops packets from unknown MACs and logs them","Allows all traffic","Sends an SNMP trap only"],c:[1],e:"Restrict mode drops packets from unauthorized MACs and increments the violation counter (logs)."},
+{d:"5.0 Security Fundamentals",t:"s",q:"Which command enables AAA on a Cisco device?",o:["aaa new-model","enable aaa","aaa enable","authentication aaa enable"],c:[0],e:"'aaa new-model' enables the AAA framework on a Cisco device."},
+{d:"5.0 Security Fundamentals",t:"s",q:"What is a VLAN hopping attack?",o:["Moving between VLANs through trunk exploitation","Crossing broadcast domains via routing","Jumping between wireless networks","Bypassing ACLs through NAT"],c:[0],e:"VLAN hopping exploits misconfigured trunk links to access VLANs not authorized."},
+{d:"5.0 Security Fundamentals",t:"s",q:"What does 'spanning-tree portfast' do on an access port?",o:["Enables rapid convergence","Puts the port immediately into forwarding state","Disables STP on the port","Enables trunk negotiation"],c:[1],e:"PortFast skips STP listening/learning states on access ports, putting them into forwarding immediately."},
+{d:"5.0 Security Fundamentals",t:"s",q:"An extended ACL should be placed as close as possible to:",o:["The source","The destination","The default gateway","The DNS server"],c:[0],e:"Extended ACLs should be close to the source to filter traffic early, saving bandwidth."},
+{d:"5.0 Security Fundamentals",t:"s",q:"What is the purpose of CoPP (Control Plane Policing)?",o:["Encrypting management traffic","Protecting the router's control plane from DoS attacks","Filtering user traffic","Configuring port security"],c:[1],e:"CoPP protects the control plane by rate-limiting management and routing protocol traffic."},
+{d:"5.0 Security Fundamentals",t:"s",q:"What does 'enable secret' provide over 'enable password'?",o:["Plaintext password storage","MD5/SHA encrypted password","No difference","Faster login"],c:[1],e:"'enable secret' stores passwords with stronger encryption (MD5 or Type 9 SHA-256) vs plaintext Type 7."},
+{d:"5.0 Security Fundamentals",t:"s",q:"Which command shows currently applied access lists on an interface?",o:["show ip access-lists","show access-list applied","show acl interface","show running-config acl"],c:[0],e:"'show ip access-lists' shows all ACLs and their hit counts."},
+{d:"5.0 Security Fundamentals",t:"s",q:"What is the purpose of port security sticky MAC?",o:["Dynamically learn and save MAC addresses to config","Allow all MACs","Block all MACs","Encrypt MAC addresses"],c:[0],e:"Sticky MAC dynamically learns the first MAC addresses on a port and saves them to the running config."},
+{d:"5.0 Security Fundamentals",t:"s",q:"What is the purpose of Control Plane Protection?",o:["Encrypt data plane traffic","Protect management and routing protocols from attacks","Filter user data traffic","Block wireless attacks"],c:[1],e:"Control Plane Protection safeguards the management and routing protocol processes on a device."},
+{d:"6.0 Automation",t:"s",q:"What is the purpose of a REST API?",o:["Route packets between networks","Provide a web-based interface for programmatic network management","Encrypt network traffic","Configure VLANs automatically"],c:[1],e:"REST APIs allow applications to interact with network devices using HTTP methods (GET, POST, PUT, DELETE)."},
+{d:"6.0 Automation",t:"s",q:"Which data format is commonly used with REST APIs in networking?",o:["CSV","JSON","HTML","FTP"],c:[1],e:"JSON (JavaScript Object Notation) is the standard data format for REST API communication in networking."},
+{d:"6.0 Automation",t:"s",q:"What is the purpose of Ansible in network automation?",o:["Routing protocol management","Agentless configuration management and automation","Traffic analysis","VLAN creation only"],c:[1],e:"Ansible uses SSH to push configurations to devices without requiring agents."},
+{d:"6.0 Automation",t:"s",q:"What is a YANG data model?",o:["A routing protocol","A data modeling language for network configuration","A programming language","A security protocol"],c:[1],e:"YANG is a data modeling language used with NETCONF to define network device configurations."},
+{d:"6.0 Automation",t:"s",q:"Which protocol is used for programmatic configuration of network devices?",o:["FTP","NETCONF","SMTP","TFTP"],c:[1],e:"NETCONF (RFC 6241) provides a programmatic interface for device configuration using YANG models."},
+{d:"6.0 Automation",t:"s",q:"What is the difference between southbound and northbound APIs?",o:["Southbound connects to controllers, northbound connects to applications","Southbound is for routing, northbound is for switching","No difference","Southbound is faster"],c:[0],e:"Southbound APIs connect controllers to network devices. Northbound APIs connect controllers to applications."},
+{d:"6.0 Automation",t:"s",q:"What is Infrastructure as Code (IaC)?",o:["Manually configuring devices","Managing network infrastructure through machine-readable configuration files","Using physical cables only","Manual CLI configuration"],c:[1],e:"IaC treats network configuration as code - version-controlled, repeatable, and automated."},
+{d:"6.0 Automation",t:"s",q:"Which tool is a Python library used for network automation?",o:["Paramiko","Pandas","NumPy","TensorFlow"],c:[0],e:"Paramiko is a Python SSH library commonly used for automating network device configurations."},
+{d:"6.0 Automation",t:"s",q:"What does SDN stand for?",o:["Software-Defined Networking","Secure Digital Network","Static Default Network","Switched Data Network"],c:[0],e:"SDN separates the control plane from the data plane, allowing centralized network management."},
+{d:"6.0 Automation",t:"s",q:"What is the benefit of configuration management tools like Puppet or Chef?",o:["Faster routing","Consistent, version-controlled device configurations","Better cable management","Wireless signal boost"],c:[1],e:"Config management tools ensure consistent configurations across devices, with version control and automation."},
+{d:"6.0 Automation",t:"s",q:"What is the primary use of syslog in network management?",o:["IP address assignment","Centralized logging and event monitoring","File transfer","Route optimization"],c:[1],e:"Syslog collects and forwards log messages from network devices to a central server for monitoring."},
+{d:"6.0 Automation",t:"s",q:"What is the benefit of using version control (Git) for network configs?",o:["Faster routing convergence","Track changes, collaborate, and rollback configurations","Encrypt configurations","Automatic deployment"],c:[1],e:"Version control tracks all config changes, enables collaboration, and allows rollback to previous versions."},
+];
+
+let questions=[],answers={},curQ=0,submitted=false,lastRes=null;
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+
+function startExam(){
+  questions=shuffle(TQ);
+  questions.forEach(q=>{
+    if(q.t==='m'){const co=q.c.map(i=>q.o[i]);const s=shuffle(q.o);q._o=s;q._c=co.map(c=>s.indexOf(c)).sort((a,b)=>a-b)}
+    else{const co=q.o[q.c[0]];const s=shuffle(q.o);q._o=s;q._c=[s.indexOf(co)]}
+  });
+  answers={};curQ=0;submitted=false;lastRes=null;
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('examScreen').style.display='block';
+  document.getElementById('resultsScreen').style.display='none';
+  document.getElementById('reviewScreen').style.display='none';
+  document.getElementById('totN').textContent=questions.length;
+  buildNav();renderQ();
+}
+
+function buildNav(){
+  const g=document.getElementById('navGrid');g.innerHTML='';
+  questions.forEach((_,i)=>{
+    const b=document.createElement('button');b.className='nb';b.textContent=i+1;
+    b.onclick=()=>{curQ=i;renderQ()};g.appendChild(b);
+  });
+  updateNav();
+}
+
+function updateNav(){
+  document.querySelectorAll('#navGrid .nb').forEach((b,i)=>{
+    b.className='nb';
+    if(i===curQ)b.classList.add('cur');
+    if(answers[i]!==undefined)b.classList.add('ans');
+  });
+}
+
+function renderQ(){
+  const q=questions[curQ],labels=['A','B','C','D','E','F'];
+  const isM=q.t==='m';
+  let optsHTML=q._o.map((opt,i)=>{
+    let cls='opt';
+    if(answers[curQ]&&answers[curQ].includes(i))cls+=' sel';
+    return `<div class="${cls}" onclick="selOpt(${curQ},${i})"><div class="olbl">${labels[i]}</div><div class="otxt">${opt}</div></div>`;
+  }).join('');
+  document.getElementById('mainContent').innerHTML=`
+<div class="qc"><div class="q-h"><div class="q-num">Q${curQ+1}</div>
+<span class="q-t ${isM?'m':'s'}">${isM?'MULTI':'SINGLE'}</span>
+<div class="q-d">${q.d}</div></div>
+<div class="q-instr">${isM?'Select ALL correct answers':'Select the BEST answer'}</div>
+<div class="q-txt">${q.q}</div>
+<div class="opts">${optsHTML}</div></div>
+<div class="nav-btm">
+<button class="btn btn-g" onclick="prevQ()" ${curQ===0?'disabled style="opacity:.3"':''}>Previous</button>
+<span style="color:var(--text2);font-size:.8em">Q${curQ+1} / ${questions.length}</span>
+<button class="btn btn-g" onclick="nextQ()" ${curQ===questions.length-1?'disabled style="opacity:.3"':''}>Next</button></div>`;
+  document.getElementById('curN').textContent=curQ+1;
+  document.getElementById('progFill').style.width=(curQ+1)/questions.length*100+'%';
+  updateNav();
+}
+
+function selOpt(qi,oi){
+  if(submitted)return;
+  const q=questions[qi];
+  if(q.t==='m'){
+    if(!answers[qi])answers[qi]=[];
+    const idx=answers[qi].indexOf(oi);
+    if(idx>-1)answers[qi].splice(idx,1);else answers[qi].push(oi);
+    if(!answers[qi].length)delete answers[qi];
+  } else {
+    if(answers[qi]&&answers[qi][0]===oi)delete answers[qi];
+    else answers[qi]=[oi];
+  }
+  renderQ();
+}
+
+function nextQ(){if(curQ<questions.length-1){curQ++;renderQ()}}
+function prevQ(){if(curQ>0){curQ--;renderQ()}}
+
+function submitExam(){
+  const answered=Object.keys(answers).length;
+  const skipped=questions.length-answered;
+  if(skipped>0&&!confirm('You skipped '+skipped+' question(s). Submit anyway?'))return;
+  submitted=true;
+  let correct=0,wrong=0,skip=0;
+  const domStats={};
+  const resPerQ={};
+  questions.forEach((q,i)=>{
+    if(!domStats[q.d])domStats[q.d]={c:0,t:0};
+    domStats[q.d].t++;
+    if(!answers[i]||!answers[i].length){skip++;resPerQ[i]='skip';return;}
+    let ok=false;
+    if(q.t==='m'){const us=new Set(answers[i]);const cs=new Set(q._c);ok=us.size===cs.size&&[...us].every(x=>cs.has(x));}
+    else{ok=answers[i][0]===q._c[0];}
+    if(ok){correct++;domStats[q.d].c++;resPerQ[i]='ok';}
+    else{wrong++;resPerQ[i]='no';}
+  });
+  const score=Math.round((correct/questions.length)*1000);
+  const passed=score>=825;
+  lastRes={correct,wrong,skip,score,passed,domStats,resPerQ};
+  showResults();
+}
+
+function showResults(){
+  document.getElementById('examScreen').style.display='none';
+  document.getElementById('resultsScreen').style.display='block';
+  document.getElementById('reviewScreen').style.display='none';
+  const r=lastRes;
+  document.getElementById('scoreVal').textContent=r.score;
+  document.getElementById('scoreCircle').className='scr '+(r.passed?'pass':'fail');
+  document.getElementById('resBadge').className='rb '+(r.passed?'pass':'fail');
+  document.getElementById('resBadge').textContent=r.passed?'PASS':'FAIL';
+  document.getElementById('resMsg').textContent=r.passed
+    ?`Congratulations! You scored ${r.score}/1000 (${r.correct}/${questions.length} correct). You passed!`
+    :`You scored ${r.score}/1000 (${r.correct}/${questions.length} correct). Need 825 to pass. Keep studying!`;
+  document.getElementById('sCorr').innerHTML=r.correct+'<span> / '+questions.length+'</span>';
+  document.getElementById('sWrong').textContent=r.wrong;
+  document.getElementById('sSkip').textContent=r.skip;
+  document.getElementById('sAcc').textContent=Math.round(r.correct/questions.length*100)+'%';
+  let dhtml='<h3>Domain Breakdown</h3>';
+  for(const[d,s]of Object.entries(r.domStats)){
+    const p=s.t>0?Math.round(s.c/s.t*100):0;
+    const col=p>=75?'var(--correct)':p>=50?'var(--warn)':'var(--wrong)';
+    dhtml+=`<div class="dri"><div class="drn">${d}</div><div class="drbw"><div class="drb" style="width:${p}%;background:${col}"></div></div><div class="drp" style="color:${col}">${s.c}/${s.t} ${p}%</div></div>`;
+  }
+  document.getElementById('domResults').innerHTML=dhtml;
+  window.scrollTo(0,0);
+}
+
+function showResults2(){showResults()}
+
+function showReview(){
+  document.getElementById('resultsScreen').style.display='none';
+  document.getElementById('reviewScreen').style.display='block';
+  document.getElementById('examScreen').style.display='none';
+  const g=document.getElementById('revNav');g.innerHTML='';
+  questions.forEach((_,i)=>{
+    const b=document.createElement('button');b.className='nb';b.textContent=i+1;
+    const s=lastRes.resPerQ[i];
+    if(s==='ok')b.classList.add('ok');
+    else if(s==='no')b.classList.add('no');
+    else b.classList.add('sk');
+    b.onclick=()=>{const el=document.getElementById('rq-'+i);if(el)el.scrollIntoView({behavior:'smooth'});};
+    g.appendChild(b);
+  });
+  const labels=['A','B','C','D','E','F'];
+  let html='';
+  questions.forEach((q,i)=>{
+    const ans=lastRes.resPerQ[i];
+    const cls=ans==='ok'?'q-correct':ans==='no'?'q-wrong':'q-skipped';
+    const isM=q.t==='m';
+    let optsHTML=q._o.map((opt,j)=>{
+      let oc='opt';
+      if(q._c.includes(j))oc+=' cr';
+      else if(ans!=='skip'&&answers[i]&&answers[i].includes(j))oc+=' wr';
+      return `<div class="${oc}"><div class="olbl">${labels[j]}</div><div class="otxt">${opt}</div></div>`;
+    }).join('');
+    html+=`<div class="qrc ${cls}" id="rq-${i}"><div class="q-h"><div class="q-num">Q${i+1}</div>
+<span class="q-t ${isM?'m':'s'}">${isM?'MULTI':'SINGLE'}</span>
+<div class="q-d">${q.d}</div></div>
+<div class="q-txt">${q.q}</div><div class="opts">${optsHTML}</div>
+<div class="exp show"><strong style="color:var(--accent)">Why:</strong> ${q.e}</div></div>`;
+  });
+  document.getElementById('revSum').textContent=`${lastRes.correct} Correct | ${lastRes.wrong} Wrong | ${lastRes.skip} Skipped | Total: ${lastRes.score}/1000`;
+  document.getElementById('revContent').innerHTML=html;
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
